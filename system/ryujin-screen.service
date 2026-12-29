@@ -1,0 +1,10 @@
+[Unit]
+Description=Live stats on the ROG Ryujin III Extreme screen
+
+[Service]
+ExecStart=%h/.local/share/ryujin-screen/bin/python %h/.config/ryujin-screen/dashboard.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

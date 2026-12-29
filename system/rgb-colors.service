@@ -1,0 +1,11 @@
+[Unit]
+Description=LED colours after login
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/.config/rgb/colors.py
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=default.target
