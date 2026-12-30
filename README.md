@@ -5,6 +5,8 @@
 ## Screen
 Four live pages on the ROG Ryujin III Extreme display: CPU, GPU, memory, disks and network. The labels on the screen are in Polish.
 
+The screen refreshes 8 times per second (previously once per second), and the gauges ease to new values. This is the practical limit: one frame takes about 115 ms to upload.
+
 | | |
 |---|---|
 | ![CPU](docs/page1.png) | ![GPU](docs/page2.png) |
