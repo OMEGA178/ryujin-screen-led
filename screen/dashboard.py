@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Four live pages for the ROG Ryujin III Extreme screen (640x480), 7 s each.
 Preview without the cooler:  dashboard.py --preview DIRECTORY"""
-import json, math, signal, subprocess, sys, threading, time
+import functools, json, math, signal, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -46,6 +46,14 @@ def font(size, weight):
 def fmt(v, unit="", digits=0):
     return "--" if v is None else f"{v:.{digits}f}{unit}"
 
+@functools.lru_cache(maxsize=2048)
+def text_mask(s, size, weight, anchor):
+    f = font(size, weight)
+    left, top, right, bottom = f.getbbox(s, anchor=anchor)
+    mask = Image.new("L", (max(1, right - left), max(1, bottom - top)), 0)
+    ImageDraw.Draw(mask).text((-left, -top), s, font=f, fill=255, anchor=anchor)
+    return mask, left, top
+
 class Canvas:
     def __init__(self):
         self.image = Image.new("RGB", (W * S, H * S), BG)
@@ -55,7 +63,9 @@ class Canvas:
         self.d.rounded_rectangle((x * S, y * S, (x + w) * S, (y + h) * S), radius=r * S, fill=fill)
 
     def text(self, x, y, s, size, fill=FG, anchor="mm", weight="Medium"):
-        self.d.text((x * S, y * S), s, font=font(size, weight), fill=fill, anchor=anchor)
+        # napisy rzadko sie zmieniaja miedzy klatkami, wiec ich obrazki sa zapamietywane
+        mask, dx, dy = text_mask(s, size, weight, anchor)
+        self.image.paste(fill, (round(x * S) + dx, round(y * S) + dy), mask)
 
     def dot(self, x, y, r, fill):
         self.d.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=fill)
@@ -240,7 +250,7 @@ def render(index, stats, history, phase=1.0):
     for i in range(len(PAGES)):
         x = W / 2 + (i - 1.5) * 20
         c.dot(x, 470, 5 if i == index else 4, ACCENTS[i] if i == index else TRACK)
-    return c.image.resize((W, H), Image.LANCZOS)
+    return c.image.reduce(S)
 
 def ease(shown, target, k):
     """Move the shown numbers towards the new readings by a fraction k."""
