@@ -27,14 +27,16 @@ python3 -m venv ~/.local/share/ryujin-screen
 ## Dark LEDs
 **Symptom:** after boot the colour service reports success, yet the motherboard and cooler LEDs stay dark (they work in Windows).
 
-**Fix** (asks for your password):
+**Fix** (asks for your password once):
 ```sh
 ./install.sh led
-~/.config/rgb/fix-dark-leds.sh
+systemctl --user start rgb-colors
 ```
-It resets the Aura USB controller (`0b05:19af`), switches it to Gen1 and sets the colour with OpenRGB. The colour is in `~/.config/rgb/color` (RRGGBB). Set `LEDS_PER_HEADER` in `colors.py` to match your strips.
+At every login the service resets the Aura USB controller (`0b05:19af`), switches it to Gen1 and sets the colour with OpenRGB. A udev rule gives your group permission to do the reset without a password. The colour is in `~/.config/rgb/color` (RRGGBB). Set `LEDS_PER_HEADER` in `colors.py` to match your strips.
 
-This sequence fixed it once on the machine below, done by hand. The script itself and the behaviour after a reboot are untested.
+`~/.config/rgb/fix-dark-leds.sh` does the same by hand and asks for the password.
+
+The service was run by hand on the machine below and finished without errors. Behaviour after a reboot is not confirmed yet.
 
 ## Best suited for
 The LED scripts are written for this exact setup: an ASUS ROG STRIX board with three ARGB headers. On other boards check the device names and zones in `colors.py` first.

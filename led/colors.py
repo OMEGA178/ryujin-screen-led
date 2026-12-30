@@ -17,11 +17,33 @@ def enable_gen1():
         time.sleep(1)
     sys.exit("could not switch to Gen1")
 
+def reset_aura():
+    """Software re-plug of the board controller; without it the LEDs can stay dark after boot.
+    Write access comes from system/72-aura-reset.rules."""
+    for device in Path("/sys/bus/usb/devices").iterdir():
+        try:
+            ids = (device / "idVendor").read_text().strip() + ":" + (device / "idProduct").read_text().strip()
+        except OSError:
+            continue
+        if ids != "0b05:19af":
+            continue
+        switch = device / "authorized"
+        try:
+            switch.write_text("0")
+            time.sleep(2)
+        except OSError as error:
+            print("Aura controller not reset:", error)
+            return
+        switch.write_text("1")
+        time.sleep(3)
+        print("Aura controller reset")
+
 def main():
     try:
         color = (HERE / "color").read_text().strip()
     except OSError:
         color = "00FF00"
+    reset_aura()
     enable_gen1()
     time.sleep(5)
 

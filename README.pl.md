@@ -27,14 +27,16 @@ python3 -m venv ~/.local/share/ryujin-screen
 ## Ciemne diody
 **Objaw:** po starcie usługa kolorów zgłasza sukces, a diody płyty głównej i chłodzenia nie świecą (w Windows świecą).
 
-**Naprawa** (zapyta o hasło):
+**Naprawa** (zapyta o hasło jeden raz):
 ```sh
 ./install.sh led
-~/.config/rgb/fix-dark-leds.sh
+systemctl --user start rgb-colors
 ```
-Skrypt resetuje kontroler USB Aura (`0b05:19af`), przełącza go w tryb Gen1 i ustawia kolor przez OpenRGB. Kolor jest w `~/.config/rgb/color` (RRGGBB). `LEDS_PER_HEADER` w `colors.py` ustaw według swoich taśm.
+Po każdym zalogowaniu usługa resetuje kontroler USB Aura (`0b05:19af`), przełącza go w tryb Gen1 i ustawia kolor przez OpenRGB. Reguła udev daje Twojej grupie prawo do tego resetu bez hasła. Kolor jest w `~/.config/rgb/color` (RRGGBB). `LEDS_PER_HEADER` w `colors.py` ustaw według swoich taśm.
 
-Ta kolejność raz pomogła na komputerze poniżej, wykonana ręcznie. Samego skryptu i zachowania po restarcie nie sprawdziłem.
+`~/.config/rgb/fix-dark-leds.sh` robi to samo ręcznie i pyta o hasło.
+
+Usługę uruchomiłem ręcznie na komputerze poniżej i zakończyła się bez błędów. Działanie po restarcie nie jest jeszcze potwierdzone.
 
 ## Najlepiej działa na
 Skrypty LED są napisane pod ten konkretny zestaw: płytę ASUS ROG STRIX z trzema złączami ARGB. Na innych płytach najpierw sprawdź nazwy urządzeń i strefy w `colors.py`.
