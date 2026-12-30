@@ -7,6 +7,8 @@ Four live pages on the ROG Ryujin III Extreme display: CPU, GPU, memory, disks a
 
 The screen refreshes 8 times per second (previously once per second), and the gauges ease to new values. This is the practical limit: one frame takes about 115 ms to upload.
 
+The "Tryb" (mode) tile on the CPU page shows `gry` (GameMode is active), `wydajność` (performance), `zrównoważony` (balanced) or `oszczędny` (power saver), instead of the raw governor name: with `amd-pstate-epp`, `powersave` does not mean a slowed-down CPU.
+
 Pages change every 7 s. The program uses hidraw, so it does not detach the `rog_ryujin` driver and CoolerControl still sees the cooler sensors.
 
 | | |

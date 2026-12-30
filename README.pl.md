@@ -7,6 +7,8 @@ Cztery strony z odczytami na żywo na wyświetlaczu ROG Ryujin III Extreme: proc
 
 Ekran odświeża się 8 razy na sekundę (wcześniej raz na sekundę), a wskaźniki płynnie dochodzą do nowych wartości. To praktyczna granica: przesłanie jednej klatki trwa ok. 115 ms.
 
+Kafelek „Tryb” na stronie procesora pokazuje `gry` (działa GameMode), `wydajność`, `zrównoważony` lub `oszczędny`, zamiast surowej nazwy regulatora: przy `amd-pstate-epp` napis `powersave` nie oznacza przyhamowanego procesora.
+
 Strony zmieniają się co 7 s. Program korzysta z hidraw, więc nie odpina sterownika `rog_ryujin` i CoolerControl nadal widzi czujniki chłodzenia.
 
 | | |

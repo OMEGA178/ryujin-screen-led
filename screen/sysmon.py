@@ -14,6 +14,19 @@ def read(path, default=""):
     except OSError:
         return default
 
+def power_mode():
+    try:
+        out = subprocess.run(["gamemoded", "-s"], capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        out = ""
+    if "is active" in out:
+        return "gry"
+    cpu = "/sys/devices/system/cpu/cpu0/cpufreq/"
+    preference = read(cpu + "energy_performance_preference")
+    if preference == "performance" or (not preference and read(cpu + "scaling_governor") == "performance"):
+        return "wydajność"
+    return "oszczędny" if preference in ("power", "balance_power") else "zrównoważony"
+
 def num(path, div=1):
     try:
         return int(read(path)) / div
@@ -212,6 +225,7 @@ def main():
             prev_procs, procs_time = procs, now
             mounted, net_info, powered = mounts(), network(), batteries()
             temps, fans = temperatures(hwmons), fan_speeds(hwmons)
+            mode = power_mode()
         tick += 1
 
         ghz = [num(f"/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq", 1e6) for i in range(threads)]
@@ -237,7 +251,7 @@ def main():
             "sys": {"cpuName": cpu_name, "board": board_name, "kernel": os.uname().release,
                     "uptime": float(read("/proc/uptime", "0").split()[0]), "loadavg": os.getloadavg(),
                     "processes": len(prev_procs), "cached": mem.get("Cached", 0),
-                    "governor": read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")},
+                    "mode": mode},
         }
         try:
             print(json.dumps(data), flush=True)

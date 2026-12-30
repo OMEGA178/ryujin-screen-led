@@ -119,7 +119,7 @@ def cpu_page(s):
     tiles = [("Maks. zegar", fmt(cpu["ghzMax"], " GHz", 2)), ("Min. zegar", fmt(slowest, " GHz", 2)),
              ("Obc. 1 min", fmt(system["loadavg"][0], "", 2)), ("Obc. 15 min", fmt(system["loadavg"][2], "", 2)),
              ("Procesy", str(system["processes"])), ("Działa", f"{int(up // 3600)} h {int(up % 3600 // 60)} min"),
-             ("Najb. wątek", f"#{busiest + 1}  {cores[busiest]:.0f}%"), ("Tryb", system["governor"]),
+             ("Najb. wątek", f"#{busiest + 1}  {cores[busiest]:.0f}%"), ("Tryb", system["mode"]),
              ("Płyta", t(pick(temps_of(s, "board"), 0))), ("Układ GPU", t(s.get("igpuTemp"))),
              (top[0][:14], fmt(top[1], "%", 1)), ("Cache L3", f"{l3} MB")]
     return "Procesor", gauges, tiles, "threads"
