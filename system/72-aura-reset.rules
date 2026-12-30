@@ -1,3 +1,0 @@
-# Lets members of one group reset the ASUS Aura controller (0b05:19af) without a password.
-# install.sh replaces @GROUP@ with your user's group.
-ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0b05", ATTR{idProduct}=="19af", RUN+="/usr/bin/chgrp @GROUP@ /sys%p/authorized", RUN+="/usr/bin/chmod 0664 /sys%p/authorized"

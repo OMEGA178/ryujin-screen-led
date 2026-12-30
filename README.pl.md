@@ -25,18 +25,16 @@ python3 -m venv ~/.local/share/ryujin-screen
 ```
 
 ## Ciemne diody
-**Objaw:** po starcie usługa kolorów zgłasza sukces, a diody płyty głównej i chłodzenia nie świecą (w Windows świecą).
+**Objaw:** w Linuksie diody płyty głównej i chłodzenia nie świecą, choć komendy kolorów zgłaszają sukces (w Windows świecą). RAM, karta graficzna i NZXT działają.
 
-**Naprawa** (zapyta o hasło jeden raz):
+**Naprawa:**
 ```sh
 ./install.sh led
 systemctl --user start rgb-colors
 ```
-Po każdym zalogowaniu usługa resetuje kontroler USB Aura (`0b05:19af`), przełącza go w tryb Gen1 i ustawia kolor przez OpenRGB. Reguła udev daje Twojej grupie prawo do tego resetu bez hasła. Kolor jest w `~/.config/rgb/color` (RRGGBB). `LEDS_PER_HEADER` w `colors.py` ustaw według swoich taśm.
+Usługa przełącza kontroler Aura (`0b05:19af`) w tryb Gen1, ustawia pozostałe urządzenia przez OpenRGB, a na końcu włącza wyjścia kontrolera i ustawia stały kolor na złączach płyty (`aura_static.py`, pakiety jak w [liquidctl](https://github.com/liquidctl/liquidctl)). Nie potrzeba hasła ani reguły udev poza dostępem, który ma już OpenRGB. Kolor jest w `~/.config/rgb/color` (RRGGBB).
 
-`~/.config/rgb/fix-dark-leds.sh` robi to samo ręcznie i pyta o hasło.
-
-Usługę uruchomiłem ręcznie na komputerze poniżej i zakończyła się bez błędów. Działanie po restarcie nie jest jeszcze potwierdzone.
+Na komputerze poniżej diody zaświeciły się po włączeniu wyjść i ustawieniu stałego koloru. Działanie po restarcie nie jest jeszcze potwierdzone. Wcześniejsza wersja tego repozytorium resetowała kontroler przez USB; to nie rozwiązało problemu i zostało usunięte. Jeśli ją instalowałeś, usuń `/etc/udev/rules.d/72-aura-reset.rules`.
 
 ## Najlepiej działa na
 Skrypty LED są napisane pod ten konkretny zestaw: płytę ASUS ROG STRIX z trzema złączami ARGB. Na innych płytach najpierw sprawdź nazwy urządzeń i strefy w `colors.py`.

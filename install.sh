@@ -22,13 +22,9 @@ screen)
 led)
     command -v openrgb >/dev/null || { echo "Install OpenRGB first" >&2; exit 1; }
     mkdir -p "$HOME/.config/rgb" "$units"
-    cp "$here"/led/{aura_gen1.py,colors.py,fix-dark-leds.sh} "$HOME/.config/rgb/"
+    cp "$here"/led/{aura_gen1.py,aura_static.py,colors.py} "$HOME/.config/rgb/"
     [[ -f $HOME/.config/rgb/color ]] || cp "$here/led/color" "$HOME/.config/rgb/"
     cp "$here/system/rgb-colors.service" "$units/"
-    # lets the service reset the Aura controller at every login (sudo asks once)
-    sed "s/@GROUP@/$(id -gn)/g" "$here/system/72-aura-reset.rules" | sudo tee /etc/udev/rules.d/72-aura-reset.rules >/dev/null
-    sudo udevadm control --reload
-    sudo udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=0b05 --attr-match=idProduct=19af
     systemctl --user daemon-reload
     systemctl --user enable rgb-colors
     ;;

@@ -25,18 +25,16 @@ python3 -m venv ~/.local/share/ryujin-screen
 ```
 
 ## Dark LEDs
-**Symptom:** after boot the colour service reports success, yet the motherboard and cooler LEDs stay dark (they work in Windows).
+**Symptom:** the motherboard and cooler LEDs stay dark under Linux although the colour commands report success (they work in Windows). RAM, GPU and NZXT LEDs keep working.
 
-**Fix** (asks for your password once):
+**Fix:**
 ```sh
 ./install.sh led
 systemctl --user start rgb-colors
 ```
-At every login the service resets the Aura USB controller (`0b05:19af`), switches it to Gen1 and sets the colour with OpenRGB. A udev rule gives your group permission to do the reset without a password. The colour is in `~/.config/rgb/color` (RRGGBB). Set `LEDS_PER_HEADER` in `colors.py` to match your strips.
+The service switches the Aura controller (`0b05:19af`) to Gen1, sets the other devices with OpenRGB and finally enables the controller outputs and sets a static colour on the board headers (`aura_static.py`, packets as in [liquidctl](https://github.com/liquidctl/liquidctl)). No password or udev rule is needed beyond the access OpenRGB already has. The colour is in `~/.config/rgb/color` (RRGGBB).
 
-`~/.config/rgb/fix-dark-leds.sh` does the same by hand and asks for the password.
-
-The service was run by hand on the machine below and finished without errors. Behaviour after a reboot is not confirmed yet.
+The LEDs lit up on the machine below after enabling the outputs and setting the static colour. Behaviour after a reboot is not confirmed yet. An earlier version of this repository reset the controller over USB; that did not solve the problem and was removed. If you installed it, delete `/etc/udev/rules.d/72-aura-reset.rules`.
 
 ## Best suited for
 The LED scripts are written for this exact setup: an ASUS ROG STRIX board with three ARGB headers. On other boards check the device names and zones in `colors.py` first.
